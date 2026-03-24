@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELN — Electronic Lab Notebook</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="logo-icon">🧬</div>
+      <h1>Electronic Lab Notebook</h1>
+      <p class="subtitle">Select your profile to continue</p>
+      <div class="form-group" style="margin-bottom:1.25rem;">
+        <select id="user-select" style="text-align:center;font-size:0.95rem;padding:0.7rem;">
+          <option value="">Choose user…</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:0.65rem;" onclick="App.login()">Launch ELN</button>
+      <div style="margin-top:1rem;font-size:0.78rem;color:var(--text-muted);">Not listed? Type a new name and press Enter.</div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell">
+    <div class="top-bar">
+      <div class="brand"><div class="brand-icon">🧬</div><span>Lab Notebook</span></div>
+      <div class="flex items-center gap-md">
+        <button class="btn btn-ghost btn-sm" onclick="App.triggerBackup()" title="Create backup">💾 Backup</button>
+        <div class="user-badge"><div class="user-avatar" id="user-avatar"></div><span id="user-label"></span></div>
+        <button class="btn-icon" onclick="App.logout()" title="Switch user">⏻</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="notebook" onclick="App.switchTab('notebook')">📓 Notebook</button>
+      <button class="tab-btn" data-tab="database" onclick="App.switchTab('database')">🗄️ Database</button>
+      <button class="tab-btn" data-tab="planner" onclick="App.switchTab('planner')">📅 Planner</button>
+    </div>
+
+    <div class="main-content">
+      <!-- Notebook -->
+      <div id="panel-notebook" class="tab-panel active">
+        <div class="notebook-layout">
+          <div class="project-sidebar">
+            <div class="sidebar-header"><h3>Projects</h3>
+              <button class="btn btn-sm btn-secondary" onclick="Notebook.showNewProjectDialog()">+ New</button></div>
+            <div class="project-list" id="project-list"></div>
+          </div>
+          <div class="flex flex-col gap-md flex-1 min-h-0">
+            <div class="toolbar" id="notebook-toolbar">
+              <span class="text-sm text-muted" id="notebook-project-name">Select a project</span>
+              <span class="spacer"></span>
+              <div id="notebook-undo-redo" class="flex items-center gap-sm hidden">
+                <button class="btn btn-ghost btn-sm" id="nb-undo-btn" onclick="Notebook.performUndo()" disabled title="Undo (Ctrl+Z)">↩ Undo</button>
+                <button class="btn btn-ghost btn-sm" id="nb-redo-btn" onclick="Notebook.performRedo()" disabled title="Redo (Ctrl+Y)">↪ Redo</button>
+                <button class="btn btn-ghost btn-sm" onclick="Notebook.showVersionHistory()" title="Recover past version">🕒 History</button>
+              </div>
+              <button class="btn btn-primary btn-sm hidden" id="btn-add-session" onclick="Notebook.showAddSessionForm()">+ New Session</button>
+            </div>
+            <div class="card flex-1 overflow-auto min-h-0" style="padding:0;">
+              <div id="notebook-content" class="tree-view" style="padding:0.75rem;">
+                <div class="empty-state"><div class="icon">📓</div><p>Select a project from the sidebar to view your notebook entries</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Database -->
+      <div id="panel-database" class="tab-panel">
+        <div class="db-layout">
+          <div class="toolbar">
+            <div class="table-tabs" id="db-table-tabs"></div>
+            <span class="spacer"></span>
+            <div class="table-info" id="db-info"></div>
+            <button class="btn btn-primary btn-sm" id="btn-add-row" onclick="Database.showAddRowForm()">+ Add Row</button>
+          </div>
+          <div class="table-container" id="db-table-container">
+            <div class="empty-state" style="padding:4rem;"><div class="icon">🗄️</div><p>Select a table above to browse your experiment database</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planner -->
+      <div id="panel-planner" class="tab-panel">
+        <div class="gantt-layout">
+          <div class="toolbar">
+            <select id="timeline-select" onchange="Planner.loadTimeline(this.value)" style="width:240px;">
+              <option value="">Select a timeline…</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="Planner.showNewTimelineDialog()">+ New Timeline</button>
+            <span class="spacer"></span>
+            <div class="flex items-center gap-sm">
+              <button class="btn btn-ghost btn-sm" id="tl-undo-btn" onclick="Planner.performUndo()" disabled title="Undo">↩ Undo</button>
+              <button class="btn btn-ghost btn-sm" id="tl-redo-btn" onclick="Planner.performRedo()" disabled title="Redo">↪ Redo</button>
+              <button class="btn btn-ghost btn-sm" onclick="Planner.showVersionHistory()" title="Recover past version">🕒 History</button>
+            </div>
+            <button class="btn btn-secondary btn-sm hidden" id="btn-add-task" onclick="Planner.showAddProjectDialog()">+ Add Project</button>
+          </div>
+          <div class="gantt-container" id="gantt-container">
+            <div class="empty-state" style="padding:4rem;"><div class="icon">📅</div><p>Select or create a timeline to start planning experiments</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/js/utils.js"></script>
+  <script src="/static/js/notebook.js"></script>
+  <script src="/static/js/database.js"></script>
+  <script src="/static/js/timeline.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
